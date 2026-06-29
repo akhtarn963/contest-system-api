@@ -50,8 +50,7 @@ const getContestById = async (id) => {
                     name: true,
                     email: true
                 }
-            },
-            questions: true
+            }
         }
     });
 
