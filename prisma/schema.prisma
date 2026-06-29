@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  VIP
+  USER
+}
+
+enum ContestType {
+  NORMAL
+  VIP
+}
+
+enum ContestStatus {
+  UPCOMING
+  LIVE
+  COMPLETED
+}
+
+enum QuestionType {
+  SINGLE
+  MULTI
+  BOOLEAN
+}
+
+enum ParticipantStatus {
+  IN_PROGRESS
+  SUBMITTED
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      UserRole @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  contestsCreated Contest[]             @relation("ContestCreator")
+  participations  ContestParticipant[]
+  prizesWon       Prize[]
+}
+
+model Contest {
+  id          Int           @id @default(autoincrement())
+  name        String
+  description String?
+  type        ContestType
+  status      ContestStatus @default(UPCOMING)
+  startTime   DateTime
+  endTime     DateTime
+  prize       String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdBy   Int
+  creator      User @relation("ContestCreator", fields: [createdBy], references: [id])
+  questions    Question[]
+  participants ContestParticipant[]
+  prizes        Prize[]
+}
+
+model Question {
+  id        Int @id @default(autoincrement())
+  contestId Int
+  contest   Contest @relation(fields: [contestId], references: [id])
+  question  String
+  type       QuestionType
+  marks      Int @default(1)
+  options     Option[]
+  answers     Answer[]
+}
+
+model Option {
+  id Int @id @default(autoincrement())
+  questionId Int
+  question Question @relation(fields: [questionId], references: [id])
+  optionText String
+  isCorrect Boolean @default(false)
+  answers Answer[]
+}
+
+model ContestParticipant {
+
+  id Int @id @default(autoincrement())
+  contestId Int
+  userId Int
+  contest Contest @relation(fields: [contestId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+  startedAt DateTime @default(now())
+  submittedAt DateTime?
+  status ParticipantStatus @default(IN_PROGRESS)
+  score Int @default(0)
+  answers Answer[]
+  @@unique([contestId, userId])
+}
+
+model Answer {
+
+  id Int @id @default(autoincrement())
+  participantId Int
+  participant ContestParticipant @relation(fields: [participantId], references: [id])
+  questionId Int
+  question Question @relation(fields: [questionId], references: [id])
+  optionId Int
+  option Option @relation(fields: [optionId], references: [id])
+}
+
+model Prize {
+
+  id Int @id @default(autoincrement())
+  contestId Int
+  contest Contest @relation(fields: [contestId], references: [id])
+  winnerId Int
+  winner User @relation(fields: [winnerId], references: [id])
+  prizeName String
+  awardedAt DateTime @default(now())
+}
