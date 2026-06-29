@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const errorHandler = require('./middlewares/errorHandler');
 const authRoutes = require("./modules/auth/auth.routes");
+const contestRoutes = require("./modules/contest/contest.routes");
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.get('/', (req, res) => {
 });
 
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/contests", contestRoutes);
 
 app.use(errorHandler);
 
