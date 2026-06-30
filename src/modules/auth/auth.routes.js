@@ -16,6 +16,7 @@ router.post(
 //////////// login route
 router.post(
     "/login",
+    loginLimiter,
     loginValidation,
     validate,
     authController.login

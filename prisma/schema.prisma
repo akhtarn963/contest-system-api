@@ -122,7 +122,7 @@ model Answer {
 model Prize {
 
   id Int @id @default(autoincrement())
-  contestId Int
+  contestId Int @unique
   contest Contest @relation(fields: [contestId], references: [id])
   winnerId Int
   winner User @relation(fields: [winnerId], references: [id])
