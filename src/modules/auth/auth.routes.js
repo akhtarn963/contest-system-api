@@ -6,6 +6,7 @@ const authController = require("./auth.controller");
 const {registerValidation,loginValidation} = require("./auth.validation");
 const validate = require("../../middlewares/validate");
 const authenticate = require("../../middlewares/authenticate");
+const { loginLimiter } = require("../../middlewares/rateLimiter");
 /////////// register route
 router.post(
     "/register",
